@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · NorteSur SpA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark lg">NS</span>
+      <h1>NorteSur SpA</h1>
+      <p>Abastecimiento — acceso demo</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, message in messages %}
+            <li class="flash flash-{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" class="form">
+      <label for="username">Usuario</label>
+      <select name="username" id="username" required>
+        {% for u in usuarios %}
+          <option value="{{ u.username }}">{{ u.nombre }} — {{ u.rol }} ({{ u.username }})</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+    </form>
+  </div>
+</body>
+</html>

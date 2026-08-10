@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Requerimientos{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Requerimientos</h1>
+    <p class="muted">Listado completo de solicitudes de compra.</p>
+  </div>
+  <div class="actions-row">
+    <form method="get" class="inline-form">
+      <select name="estado" onchange="this.form.submit()">
+        <option value="">Todos los estados</option>
+        {% for e in estados %}
+        <option value="{{ e }}" {% if filtro_estado == e %}selected{% endif %}>{{ label_estado[e] }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% if current_user.rol in ['solicitante', 'admin'] %}
+    <a class="btn btn-primary" href="{{ url_for('requerimiento_nuevo') }}">Nuevo</a>
+    {% endif %}
+  </div>
+</section>
+
+{% if reqs %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>Código</th>
+      <th>Título</th>
+      <th>Solicitante</th>
+      <th>Centro</th>
+      <th>Estado</th>
+      <th>Monto est.</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in reqs %}
+    <tr>
+      <td><a href="{{ url_for('requerimiento_detalle', req_id=r.id) }}">{{ r.codigo }}</a></td>
+      <td>{{ r.titulo }}</td>
+      <td>{{ r.creador_nombre }}</td>
+      <td>{{ r.centro_costo }}</td>
+      <td><span class="badge badge-{{ r.estado }}">{{ label_estado[r.estado] }}</span></td>
+      <td class="num">${{ "{:,.0f}".format(r.monto_estimado).replace(",", ".") }}</td>
+      <td><a class="link" href="{{ url_for('requerimiento_detalle', req_id=r.id) }}">Ver</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No hay requerimientos con ese filtro.</p>
+{% endif %}
+{% endblock %}

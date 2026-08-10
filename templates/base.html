@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Abastecimiento{% endblock %} · NorteSur SpA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('bandeja') }}">
+        <span class="brand-mark">NS</span>
+        <span class="brand-text">
+          <strong>NorteSur SpA</strong>
+          <small>Abastecimiento</small>
+        </span>
+      </a>
+      {% if current_user %}
+      <nav class="nav">
+        <a href="{{ url_for('bandeja') }}">Bandeja</a>
+        <a href="{{ url_for('requerimientos_list') }}">Requerimientos</a>
+        <a href="{{ url_for('proveedores_list') }}">Proveedores</a>
+        <a href="{{ url_for('historial') }}">Historial</a>
+        <a href="{{ url_for('arquitectura') }}">Arquitectura</a>
+      </nav>
+      <div class="userbox">
+        <span>{{ current_user.nombre }} <em>({{ current_user.rol }})</em></span>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('logout') }}">Salir</a>
+      </div>
+      {% else %}
+      <nav class="nav">
+        <a href="{{ url_for('arquitectura') }}">Arquitectura</a>
+        <a href="{{ url_for('login') }}">Entrar</a>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, message in messages %}
+            <li class="flash flash-{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">NorteSur SpA · Demo Abastecimiento · CLP</div>
+  </footer>
+</body>
+</html>

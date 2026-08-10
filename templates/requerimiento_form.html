@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if req else 'Nuevo' }} requerimiento{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>{{ 'Editar' if req else 'Nuevo' }} requerimiento</h1>
+    <p class="muted">{% if req %}{{ req.codigo }} — solo editable en borrador.{% else %}Completa los datos e ítems.{% endif %}</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('requerimientos_list') }}">Volver</a>
+</section>
+
+<form method="post" class="form panel" id="req-form">
+  <div class="grid-2">
+    <div>
+      <label for="titulo">Título</label>
+      <input type="text" id="titulo" name="titulo" required value="{{ req.titulo if req else '' }}">
+    </div>
+    <div>
+      <label for="centro_costo">Centro de costo</label>
+      <select id="centro_costo" name="centro_costo" required>
+        {% set cc = req.centro_costo if req else 'CC-ADMIN' %}
+        <option value="CC-ADMIN" {% if cc == 'CC-ADMIN' %}selected{% endif %}>CC-ADMIN</option>
+        <option value="CC-OBRA-01" {% if cc == 'CC-OBRA-01' %}selected{% endif %}>CC-OBRA-01</option>
+        <option value="CC-LOGISTICA" {% if cc == 'CC-LOGISTICA' %}selected{% endif %}>CC-LOGISTICA</option>
+      </select>
+    </div>
+  </div>
+
+  <label for="descripcion">Descripción</label>
+  <textarea id="descripcion" name="descripcion" rows="3">{{ req.descripcion if req else '' }}</textarea>
+
+  <h2 class="section-title">Ítems</h2>
+  <div class="items-table-wrap">
+    <table class="table items-edit" id="items-table">
+      <thead>
+        <tr>
+          <th>Descripción</th>
+          <th>Cantidad</th>
+          <th>Unidad</th>
+          <th>Precio ref.</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if items %}
+          {% for it in items %}
+          <tr>
+            <td><input type="text" name="item_desc" value="{{ it.descripcion }}" required></td>
+            <td><input type="number" name="item_cant" step="0.01" min="0" value="{{ it.cantidad }}" required></td>
+            <td><input type="text" name="item_unidad" value="{{ it.unidad }}" required></td>
+            <td><input type="number" name="item_precio" step="1" min="0" value="{{ it.precio_ref|int }}" required></td>
+            <td><button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('tr').remove()">Quitar</button></td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td><input type="text" name="item_desc" required></td>
+            <td><input type="number" name="item_cant" step="0.01" min="0" value="1" required></td>
+            <td><input type="text" name="item_unidad" value="unidad" required></td>
+            <td><input type="number" name="item_precio" step="1" min="0" value="0" required></td>
+            <td><button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('tr').remove()">Quitar</button></td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <button type="button" class="btn btn-ghost" id="add-item">Agregar ítem</button>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Guardar</button>
+  </div>
+</form>
+
+<script>
+document.getElementById('add-item').addEventListener('click', function () {
+  var tbody = document.querySelector('#items-table tbody');
+  var tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td><input type="text" name="item_desc" required></td>' +
+    '<td><input type="number" name="item_cant" step="0.01" min="0" value="1" required></td>' +
+    '<td><input type="text" name="item_unidad" value="unidad" required></td>' +
+    '<td><input type="number" name="item_precio" step="1" min="0" value="0" required></td>' +
+    '<td><button type="button" class="btn btn-ghost btn-sm" onclick="this.closest(\'tr\').remove()">Quitar</button></td>';
+  tbody.appendChild(tr);
+});
+</script>
+{% endblock %}

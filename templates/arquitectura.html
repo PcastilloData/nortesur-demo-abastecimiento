@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Arquitectura{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>{{ titulo }}</h1>
+  <p class="muted">{{ subtitulo }}</p>
+</section>
+
+<section class="panel arq-panel">
+  <h2 class="section-title">Flujo feliz</h2>
+  <p>{{ flujo_feliz }}</p>
+</section>
+
+<section class="panel arq-panel">
+  <h2 class="section-title">Diagrama de flujo del proceso</h2>
+  <p class="muted">Generado desde <code>services.workflow.TRANSICIONES</code>.</p>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">{{ mermaid_flujo | safe }}</pre>
+  </div>
+</section>
+
+<section class="panel arq-panel">
+  <h2 class="section-title">Capas y tablas SQLite</h2>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">{{ mermaid_capas | safe }}</pre>
+  </div>
+  <div class="arq-capas">
+    {% for capa in capas %}
+    <article class="arq-capa">
+      <h3>{{ capa.nombre }}</h3>
+      <p class="muted">{{ capa.descripcion }}</p>
+      <ul>
+        {% for tabla, desc in capa.tablas %}
+        <li><code>{{ tabla }}</code> — {{ desc }}</li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel arq-panel">
+  <h2 class="section-title">Transiciones (fuente de verdad)</h2>
+  <table class="table">
+    <thead>
+      <tr><th>Origen</th><th>Destino</th></tr>
+    </thead>
+    <tbody>
+      {% for t in transiciones %}
+      <tr><td>{{ t.origen }}</td><td>{{ t.destino }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose" });
+</script>
+{% endblock %}

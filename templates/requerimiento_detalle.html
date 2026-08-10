@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}{{ req.codigo }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{{ req.codigo }}</p>
+    <h1>{{ req.titulo }}</h1>
+    <p class="muted">
+      {{ req.creador_nombre }} · {{ req.centro_costo }} ·
+      Owner: {{ req.owner_rol }} ·
+      Actualizado: {{ req.updated_at }}
+    </p>
+  </div>
+  <div class="actions-row">
+    {% if req.estado == 'borrador' and current_user.rol in ['solicitante', 'admin'] %}
+    <a class="btn btn-ghost" href="{{ url_for('requerimiento_editar', req_id=req.id) }}">Editar</a>
+    {% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('historial', req_id=req.id) }}">Historial</a>
+  </div>
+</section>
+
+<div class="status-bar">
+  <span class="badge badge-{{ req.estado }} badge-lg">{{ label_estado[req.estado] }}</span>
+  <span class="num">Monto estimado: ${{ "{:,.0f}".format(req.monto_estimado).replace(",", ".") }}</span>
+</div>
+
+{% if req.descripcion %}
+<p class="desc">{{ req.descripcion }}</p>
+{% endif %}
+
+{% if acciones %}
+<section class="panel">
+  <h2 class="section-title">Acciones de fase</h2>
+  <div class="acciones">
+    {% for destino, etiqueta in acciones %}
+    <form method="post" action="{{ url_for('requerimiento_transicion', req_id=req.id) }}" class="accion-form">
+      <input type="hidden" name="destino" value="{{ destino }}">
+      <input type="text" name="nota" placeholder="Nota (opcional)" class="nota-input">
+      <button type="submit" class="btn {% if destino in ['rechazado', 'anulado'] %}btn-danger{% else %}btn-primary{% endif %}">
+        {{ etiqueta }}
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2 class="section-title">Ítems</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Descripción</th>
+        <th>Cantidad</th>
+        <th>Unidad</th>
+        <th>Precio ref.</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td>{{ it.descripcion }}</td>
+        <td class="num">{{ it.cantidad }}</td>
+        <td>{{ it.unidad }}</td>
+        <td class="num">${{ "{:,.0f}".format(it.precio_ref).replace(",", ".") }}</td>
+        <td class="num">${{ "{:,.0f}".format(it.cantidad * it.precio_ref).replace(",", ".") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if req.estado in ['en_cotizacion', 'en_compra', 'en_recepcion', 'finalizado'] or cotizaciones %}
+<section class="panel">
+  <h2 class="section-title">Cotizaciones</h2>
+  {% if cotizaciones %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Proveedor</th>
+        <th>RUT</th>
+        <th>Monto</th>
+        <th>Plazo (días)</th>
+        <th>Estado</th>
+        {% if puede_seleccionar %}<th></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in cotizaciones %}
+      <tr class="{% if c.seleccionada %}row-selected{% endif %}">
+        <td>{{ c.proveedor_nombre }}</td>
+        <td>{{ c.proveedor_rut }}</td>
+        <td class="num">${{ "{:,.0f}".format(c.monto_total).replace(",", ".") }}</td>
+        <td class="num">{{ c.plazo_dias }}</td>
+        <td>{% if c.seleccionada %}<span class="badge badge-finalizado">Seleccionada</span>{% else %}—{% endif %}</td>
+        {% if puede_seleccionar %}
+        <td>
+          {% if not c.seleccionada %}
+          <form method="post" action="{{ url_for('cotizacion_seleccionar', req_id=req.id) }}">
+            <input type="hidden" name="cotizacion_id" value="{{ c.id }}">
+            <button type="submit" class="btn btn-primary btn-sm">Seleccionar y emitir OC</button>
+          </form>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aún no hay cotizaciones.</p>
+  {% endif %}
+
+  {% if puede_cotizar %}
+  <form method="post" action="{{ url_for('cotizacion_agregar', req_id=req.id) }}" class="form cot-form">
+    <h3 class="subsection">Registrar cotización</h3>
+    <div class="grid-3">
+      <div>
+        <label for="proveedor_id">Proveedor</label>
+        <select name="proveedor_id" id="proveedor_id" required>
+          {% for p in proveedores %}
+          <option value="{{ p.id }}">{{ p.nombre }} ({{ p.rut }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="monto_total">Monto total (CLP)</label>
+        <input type="number" name="monto_total" id="monto_total" min="1" step="1" required>
+      </div>
+      <div>
+        <label for="plazo_dias">Plazo (días)</label>
+        <input type="number" name="plazo_dias" id="plazo_dias" min="1" step="1" required>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Agregar cotización</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if oc %}
+<section class="panel">
+  <h2 class="section-title">Orden de compra</h2>
+  <dl class="dl-grid">
+    <div><dt>Número OC</dt><dd>{{ oc.numero_oc }}</dd></div>
+    <div><dt>Monto</dt><dd class="num">${{ "{:,.0f}".format(oc.monto).replace(",", ".") }}</dd></div>
+    <div><dt>Fecha emisión</dt><dd>{{ oc.fecha_emision }}</dd></div>
+  </dl>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2 class="section-title">Bitácora reciente</h2>
+  {% if eventos %}
+  <ul class="timeline">
+    {% for e in eventos[:8] %}
+    <li>
+      <time>{{ e.ts }}</time>
+      <div>
+        <strong>{{ e.actor }}</strong>:
+        {% if e.de_estado %}{{ label_estado.get(e.de_estado, e.de_estado) }} → {% endif %}
+        {{ label_estado.get(e.a_estado, e.a_estado) }}
+        {% if e.nota %}<span class="muted"> — {{ e.nota }}</span>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Sin eventos.</p>
+  {% endif %}
+</section>
+{% endblock %}

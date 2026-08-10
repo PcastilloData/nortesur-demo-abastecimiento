@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Historial{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Historial de eventos</h1>
+    <p class="muted">
+      {% if req %}Bitácora de {{ req.codigo }}{% else %}Últimos eventos del sistema{% endif %}
+    </p>
+  </div>
+  {% if req %}
+  <a class="btn btn-ghost" href="{{ url_for('requerimiento_detalle', req_id=req.id) }}">Volver al detalle</a>
+  {% endif %}
+</section>
+
+{% if eventos %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>Fecha</th>
+      <th>Código</th>
+      <th>Actor</th>
+      <th>De</th>
+      <th>A</th>
+      <th>Nota</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in eventos %}
+    <tr>
+      <td>{{ e.ts }}</td>
+      <td><a href="{{ url_for('requerimiento_detalle', req_id=e.req_id) }}">{{ e.codigo }}</a></td>
+      <td>{{ e.actor }}</td>
+      <td>{% if e.de_estado %}{{ label_estado.get(e.de_estado, e.de_estado) }}{% else %}—{% endif %}</td>
+      <td>{{ label_estado.get(e.a_estado, e.a_estado) }}</td>
+      <td>{{ e.nota or '—' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No hay eventos registrados.</p>
+{% endif %}
+{% endblock %}

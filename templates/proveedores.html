@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Proveedores{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Proveedores</h1>
+    <p class="muted">Catálogo de proveedores de NorteSur SpA.</p>
+  </div>
+</section>
+
+{% if current_user.rol in ['compras', 'admin'] %}
+<section class="panel">
+  <h2 class="section-title">Nuevo proveedor</h2>
+  <form method="post" action="{{ url_for('proveedor_nuevo') }}" class="form grid-3">
+    <div>
+      <label for="rut">RUT</label>
+      <input type="text" id="rut" name="rut" placeholder="76.555.555-5" required>
+    </div>
+    <div>
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" name="nombre" required>
+    </div>
+    <div class="align-end">
+      <button type="submit" class="btn btn-primary">Crear</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>RUT</th>
+      <th>Nombre</th>
+      <th>Estado</th>
+      {% if current_user.rol in ['compras', 'admin'] %}<th></th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in proveedores %}
+    <tr>
+      <td>{{ p.rut }}</td>
+      <td>{{ p.nombre }}</td>
+      <td>
+        {% if p.activo %}
+        <span class="badge badge-finalizado">Activo</span>
+        {% else %}
+        <span class="badge badge-anulado">Inactivo</span>
+        {% endif %}
+      </td>
+      {% if current_user.rol in ['compras', 'admin'] %}
+      <td>
+        <form method="post" action="{{ url_for('proveedor_toggle', prov_id=p.id) }}">
+          <button type="submit" class="btn btn-ghost btn-sm">
+            {{ 'Desactivar' if p.activo else 'Activar' }}
+          </button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
